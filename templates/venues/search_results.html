@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if query %}Search: {{ query }}{% else %}Explore Venues{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- ====== SIDEBAR FILTERS ====== -->
+        <div class="col-lg-3 mb-4">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-funnel"></i> Filters
+                    </h5>
+                    <form method="GET" action="{% url 'venue_search' %}" id="filter-form">
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Search</label>
+                            <input type="text" name="q" class="form-control"
+                                   placeholder="Dishes, cuisines, venues..."
+                                   value="{{ query }}">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Category</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="">All Categories</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.slug }}"
+                                    {% if cat.slug == selected_category %}selected{% endif %}>
+                                    {{ cat.icon }} {{ cat.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Cuisine -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cuisine</label>
+                            <select name="cuisine" class="form-select form-select-sm">
+                                <option value="">All Cuisines</option>
+                                {% for cuisine in cuisines %}
+                                <option value="{{ cuisine.id }}"
+                                    {% if cuisine.id|stringformat:"d" == selected_cuisine %}selected{% endif %}>
+                                    {{ cuisine.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Price Range</label>
+                            <select name="price" class="form-select form-select-sm">
+                                <option value="">Any Price</option>
+                                <option value="$" {% if selected_price == "$" %}selected{% endif %}>$ ($3-8)</option>
+                                <option value="$$" {% if selected_price == "$$" %}selected{% endif %}>$$ ($8-20)</option>
+                                <option value="$$$" {% if selected_price == "$$$" %}selected{% endif %}>$$$ ($20-50)</option>
+                                <option value="$$$$" {% if selected_price == "$$$$" %}selected{% endif %}>$$$$ ($50+)</option>
+                            </select>
+                        </div>
+
+                        <!-- Dietary Tags -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Dietary</label>
+                            {% for tag in dietary_tags %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="dietary" value="{{ tag.id }}"
+                                       id="dietary-{{ tag.id }}"
+                                       {% if tag.id|stringformat:"d" in selected_dietary %}checked{% endif %}>
+                                <label class="form-check-label small" for="dietary-{{ tag.id }}">
+                                    {{ tag.icon }} {{ tag.name }}
+                                    {% if tag.is_certification %}
+                                    <span class="badge bg-success" style="font-size: 0.6rem;">Certified</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Sort -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Sort By</label>
+                            <select name="sort" class="form-select form-select-sm">
+                                <option value="rating" {% if selected_sort == "rating" %}selected{% endif %}>Highest Rated</option>
+                                <option value="reviews" {% if selected_sort == "reviews" %}selected{% endif %}>Most Reviewed</option>
+                                <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>Price: Low → High</option>
+                                <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>Price: High → Low</option>
+                                <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Apply Filters
+                        </button>
+                        <a href="{% url 'venue_search' %}" class="btn btn-outline-secondary w-100 mt-2 btn-sm">
+                            Clear All
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== RESULTS ====== -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">
+                    {% if query %}
+                        Results for "<strong>{{ query }}</strong>"
+                    {% else %}
+                        Explore Venues
+                    {% endif %}
+                </h4>
+                <span class="text-muted">{{ total_results }} venue{{ total_results|pluralize }}</span>
+            </div>
+
+            {% if page_obj %}
+            <div class="row g-4">
+                {% for venue in page_obj %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'venue_detail' slug=venue.slug %}" class="text-decoration-none">
+                        <div class="card venue-card h-100">
+                            {% if venue.photos.first %}
+                            <img src="{{ venue.photos.first.image.url }}"
+                                 class="card-img-top" alt="{{ venue.name }}">
+                            {% else %}
+                            <div class="card-img-top d-flex align-items-center justify-content-center"
+                                 style="background: linear-gradient(135deg, var(--clr-dark), var(--clr-accent)); height: 200px;">
+                                <span style="font-size: 4rem;">{{ venue.category.icon|default:"🍽️" }}</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="venue-category">{{ venue.category.name }}</span>
+                                    <span class="venue-price">{{ venue.price_range }}</span>
+                                </div>
+                                <h5 class="card-title text-dark">{{ venue.name }}</h5>
+                                <p class="card-text text-muted small">
+                                    {{ venue.description|truncatewords:15 }}
+                                </p>
+
+                                <!-- Cuisine tags -->
+                                <div class="mb-2">
+                                    {% for cuisine in venue.cuisine_types.all|slice:":3" %}
+                                    <span class="badge bg-light text-dark" style="font-size: 0.7rem;">
+                                        {{ cuisine.name }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+
+                                <!-- Dietary badges -->
+                                {% for tag in venue.dietary_tags.all|slice:":3" %}
+                                <span class="dietary-badge {% if tag.is_certification %}certification halal{% endif %}">
+                                    {{ tag.icon }} {{ tag.name }}
+                                </span>
+                                {% endfor %}
+
+                                {% if venue.avg_rating > 0 %}
+                                <div class="venue-rating mt-2">
+                                    <i class="bi bi-star-fill"></i>
+                                    {{ venue.avg_rating }} ({{ venue.total_reviews }})
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Search results navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">
+                            &laquo; Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">
+                            Next &raquo;
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <div style="font-size: 4rem;">🔍</div>
+                <h4>No venues found</h4>
+                <p class="text-muted">Try adjusting your filters or search terms.</p>
+                <a href="{% url 'venue_search' %}" class="btn btn-primary">
+                    Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

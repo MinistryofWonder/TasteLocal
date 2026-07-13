@@ -1,0 +1,15 @@
+[
+    {"model": "venues.cuisinetype", "pk": 1, "fields": {"name": "Chinese", "description": "Hokkien, Teochew, Cantonese, Hainanese, and Hakka traditions."}},
+    {"model": "venues.cuisinetype", "pk": 2, "fields": {"name": "Malay", "description": "Rich, aromatic dishes featuring coconut, lemongrass, and sambal."}},
+    {"model": "venues.cuisinetype", "pk": 3, "fields": {"name": "Indian", "description": "North and South Indian cuisines including Tamil, Punjabi, and Kerala styles."}},
+    {"model": "venues.cuisinetype", "pk": 4, "fields": {"name": "Peranakan", "description": "Straits Chinese fusion cuisine blending Malay and Chinese cooking traditions."}},
+    {"model": "venues.cuisinetype", "pk": 5, "fields": {"name": "Eurasian", "description": "Unique Kristang and Portuguese-influenced dishes from Singapore's Eurasian community."}},
+    {"model": "venues.cuisinetype", "pk": 6, "fields": {"name": "Japanese", "description": "Sushi, ramen, izakaya-style dining, and omakase."}},
+    {"model": "venues.cuisinetype", "pk": 7, "fields": {"name": "Korean", "description": "Korean BBQ, fried chicken, bibimbap, and street food."}},
+    {"model": "venues.cuisinetype", "pk": 8, "fields": {"name": "Thai", "description": "Tom Yum, Pad Thai, green curry, and Thai street food."}},
+    {"model": "venues.cuisinetype", "pk": 9, "fields": {"name": "Western", "description": "European, American, and fusion Western cuisine."}},
+    {"model": "venues.cuisinetype", "pk": 10, "fields": {"name": "Indonesian", "description": "Nasi Goreng, Rendang, Soto, and Javanese specialties."}},
+    {"model": "venues.cuisinetype", "pk": 11, "fields": {"name": "Fusion", "description": "Creative cross-cultural combinations and modern interpretations."}},
+    {"model": "venues.cuisinetype", "pk": 12, "fields": {"name": "Seafood", "description": "Fresh seafood prepared in Singaporean styles — chilli crab, black pepper crab, cereal prawns."}},
+    {"model": "venues.cuisinetype", "pk": 13, "fields": {"name": "Middle Eastern", "description": "Lebanese, Turkish, and Arabic cuisine including kebabs and mezze."}}
+]

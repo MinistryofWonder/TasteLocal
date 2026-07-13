@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="text-center mb-4">
+            <span style="font-size: 3rem;">🍜</span>
+            <h2>Welcome Back</h2>
+            <p class="text-muted">Log in to continue your food journey</p>
+        </div>
+
+        <form method="POST" id="login-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                Invalid username or password. Please try again.
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="id_username" class="form-label">Username</label>
+                {{ form.username }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password" class="form-label">Password</label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                <i class="bi bi-box-arrow-in-right"></i> Log In
+            </button>
+        </form>
+
+        <hr>
+
+        <div class="text-center">
+            <p class="text-muted mb-2">Don't have an account?</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <a href="{% url 'register_tourist' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-person-plus"></i> Sign Up as Tourist
+                </a>
+                <a href="{% url 'register_vendor' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-shop"></i> Join as Vendor
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

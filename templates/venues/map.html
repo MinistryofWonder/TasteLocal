@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Food Map — Singapore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #food-map { height: calc(100vh - 72px); width: 100%; }
+    .map-sidebar { position: absolute; top: 80px; right: 20px; z-index: 999; width: 300px; }
+    .venue-popup { min-width: 200px; }
+    .venue-popup h6 { margin: 0 0 4px 0; }
+    .venue-popup .rating { color: #F4A261; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="position: relative;">
+    <div id="food-map"></div>
+
+    <!-- Map Controls Sidebar -->
+    <div class="map-sidebar d-none d-md-block">
+        <div class="card" style="backdrop-filter: blur(10px); background: rgba(255,255,255,0.95);">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-2"><i class="bi bi-map"></i> Singapore Food Map</h6>
+                <div class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" id="showVenues" checked>
+                    <label class="form-check-label small" for="showVenues">🍽️ Venues</label>
+                </div>
+                <div class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" id="showHawkers" checked>
+                    <label class="form-check-label small" for="showHawkers">🏮 Hawker Centres</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Singapore centre
+    const map = L.map('food-map').setView([1.3521, 103.8198], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Venue markers
+    const venues = {{ venues_json|safe }};
+    const venueLayer = L.layerGroup();
+
+    venues.forEach(v => {
+        if (v.latitude && v.longitude) {
+            const marker = L.marker([v.latitude, v.longitude]);
+            marker.bindPopup(`
+                <div class="venue-popup">
+                    <h6>${v.name}</h6>
+                    <small>${v.category__name || ''}</small>
+                    ${v.avg_rating > 0 ? `<div class="rating">⭐ ${v.avg_rating}</div>` : ''}
+                    <div>${v.price_range || ''} · ${v.address || ''}</div>
+                    <a href="/venues/${v.slug}/" class="btn btn-sm btn-primary mt-1">View Details</a>
+                </div>
+            `);
+            venueLayer.addLayer(marker);
+        }
+    });
+    venueLayer.addTo(map);
+
+    // Hawker centre markers
+    const hawkers = {{ hawker_centres_json|safe }};
+    const hawkerLayer = L.layerGroup();
+
+    const hawkerIcon = L.divIcon({
+        html: '<span style="font-size: 1.8rem;">🏮</span>',
+        className: 'hawker-icon',
+        iconSize: [30, 30],
+    });
+
+    hawkers.forEach(h => {
+        if (h.latitude && h.longitude) {
+            const marker = L.marker([h.latitude, h.longitude], { icon: hawkerIcon });
+            marker.bindPopup(`
+                <div class="venue-popup">
+                    <h6>🏮 ${h.name}</h6>
+                    <div>${h.total_stalls || 0} stalls</div>
+                    <div>🚇 ${h.nearest_mrt || 'N/A'}</div>
+                </div>
+            `);
+            hawkerLayer.addLayer(marker);
+        }
+    });
+    hawkerLayer.addTo(map);
+
+    // Toggle layers
+    document.getElementById('showVenues').addEventListener('change', e => {
+        e.target.checked ? venueLayer.addTo(map) : map.removeLayer(venueLayer);
+    });
+    document.getElementById('showHawkers').addEventListener('change', e => {
+        e.target.checked ? hawkerLayer.addTo(map) : map.removeLayer(hawkerLayer);
+    });
+</script>
+{% endblock %}

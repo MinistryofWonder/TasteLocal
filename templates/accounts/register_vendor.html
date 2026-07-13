@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendor Registration{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container" style="max-width: 600px;">
+        <div class="text-center mb-4">
+            <span style="font-size: 3rem;">🏪</span>
+            <h2>Join as a Vendor</h2>
+            <p class="text-muted">List your venue and reach food-loving tourists from around the world</p>
+        </div>
+
+        <form method="POST" id="vendor-registration-form">
+            {% csrf_token %}
+
+            <!-- Account Details -->
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3">
+                    <i class="bi bi-person-plus text-primary"></i> Account Details
+                </legend>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="id_first_name" class="form-label">First Name</label>
+                        {{ user_form.first_name }}
+                        {% if user_form.first_name.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_last_name" class="form-label">Last Name</label>
+                        {{ user_form.last_name }}
+                        {% if user_form.last_name.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ user_form.username }}
+                        {% if user_form.username.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="id_email" class="form-label">Business Email</label>
+                        {{ user_form.email }}
+                        {% if user_form.email.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_password1" class="form-label">Password</label>
+                        {{ user_form.password1 }}
+                        {% if user_form.password1.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_password2" class="form-label">Confirm Password</label>
+                        {{ user_form.password2 }}
+                        {% if user_form.password2.errors %}
+                        <div class="text-danger small mt-1">{{ user_form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </fieldset>
+
+            <hr>
+
+            <!-- Business Details -->
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3">
+                    <i class="bi bi-building text-accent"></i> Business Details
+                </legend>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="id_business_name" class="form-label">Business Name</label>
+                        {{ profile_form.business_name }}
+                        {% if profile_form.business_name.errors %}
+                        <div class="text-danger small mt-1">{{ profile_form.business_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_business_registration" class="form-label">
+                            Business Registration (UEN)
+                        </label>
+                        {{ profile_form.business_registration }}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_contact_phone" class="form-label">Contact Phone</label>
+                        {{ profile_form.contact_phone }}
+                        {% if profile_form.contact_phone.errors %}
+                        <div class="text-danger small mt-1">{{ profile_form.contact_phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="id_website" class="form-label">Website (Optional)</label>
+                        {{ profile_form.website }}
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle-fill"></i>
+                After registration, our team will verify your business details.
+                You'll be able to start adding venue listings once verified.
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                <i class="bi bi-shop"></i> Register as Vendor
+            </button>
+        </form>
+
+        <div class="text-center">
+            <p class="text-muted">
+                Already have an account?
+                <a href="{% url 'login' %}">Log in</a> |
+                <a href="{% url 'register_tourist' %}">Sign up as tourist instead</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

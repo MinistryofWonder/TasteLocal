@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}{{ itinerary.title }} — Shared Itinerary{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #itinerary-map { height: 300px; border-radius: var(--radius-md); }
+    .stop-number {
+        width: 28px; height: 28px; line-height: 28px;
+        text-align: center; border-radius: 50%;
+        background: var(--clr-primary); color: white;
+        font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <span class="badge bg-success mb-2"><i class="bi bi-globe"></i> Shared Itinerary</span>
+        <h2>{{ itinerary.title }}</h2>
+        <p class="text-muted">
+            <i class="bi bi-calendar3"></i> {{ itinerary.date|date:"l, d M Y" }}
+            · {{ items|length }} stop{{ items|length|pluralize }}
+            · by {{ itinerary.tourist.first_name|default:itinerary.tourist.username }}
+        </p>
+    </div>
+
+    {% if itinerary.notes %}
+    <div class="alert alert-light text-center mb-4">
+        <i class="bi bi-journal-text"></i> {{ itinerary.notes }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% for item in items %}
+            <div class="d-flex align-items-center p-3 mb-2 bg-light rounded">
+                <span class="stop-number me-3">{{ item.order }}</span>
+                <div class="flex-grow-1">
+                    <a href="{% url 'venue_detail' slug=item.venue.slug %}" class="fw-bold text-decoration-none text-dark">
+                        {{ item.venue.name }}
+                    </a>
+                    <div class="small text-muted">
+                        {{ item.venue.category.icon }} {{ item.venue.category.name }}
+                        {% if item.planned_time %}· 🕐 {{ item.planned_time|time:"H:i" }}{% endif %}
+                    </div>
+                    {% if item.notes %}
+                    <small class="text-muted fst-italic">{{ item.notes }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="bi bi-map"></i> Route Map</h5>
+                    <div id="itinerary-map"></div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small">Want to create your own food itinerary?</p>
+                <a href="{% url 'home' %}" class="btn btn-primary">
+                    <i class="bi bi-compass"></i> Explore TasteLocal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const markers = {{ markers_json|safe }};
+    const map = L.map('itinerary-map').setView([1.3521, 103.8198], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    if (markers.length > 0) {
+        const latlngs = [];
+        markers.forEach(m => {
+            const mk = L.marker([m.lat, m.lng]).addTo(map);
+            mk.bindPopup(`<strong>${m.order}. ${m.name}</strong>`);
+            latlngs.push([m.lat, m.lng]);
+        });
+        if (latlngs.length > 1) {
+            L.polyline(latlngs, { color: '#E63946', weight: 3, dashArray: '8 4' }).addTo(map);
+        }
+        map.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+    }
+</script>
+{% endblock %}

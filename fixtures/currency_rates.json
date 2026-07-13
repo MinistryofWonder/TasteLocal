@@ -1,0 +1,15 @@
+[
+    {"model": "core.currencyrate", "pk": 1, "fields": {"currency_code": "USD", "currency_name": "US Dollar", "currency_symbol": "$", "rate_from_sgd": "0.743800", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 2, "fields": {"currency_code": "EUR", "currency_name": "Euro", "currency_symbol": "€", "rate_from_sgd": "0.685200", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 3, "fields": {"currency_code": "GBP", "currency_name": "British Pound", "currency_symbol": "£", "rate_from_sgd": "0.588100", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 4, "fields": {"currency_code": "AUD", "currency_name": "Australian Dollar", "currency_symbol": "A$", "rate_from_sgd": "1.131500", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 5, "fields": {"currency_code": "JPY", "currency_name": "Japanese Yen", "currency_symbol": "¥", "rate_from_sgd": "115.750000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 6, "fields": {"currency_code": "AED", "currency_name": "UAE Dirham", "currency_symbol": "د.إ", "rate_from_sgd": "2.731200", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 7, "fields": {"currency_code": "MYR", "currency_name": "Malaysian Ringgit", "currency_symbol": "RM", "rate_from_sgd": "3.321500", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 8, "fields": {"currency_code": "INR", "currency_name": "Indian Rupee", "currency_symbol": "₹", "rate_from_sgd": "62.148000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 9, "fields": {"currency_code": "CNY", "currency_name": "Chinese Yuan", "currency_symbol": "¥", "rate_from_sgd": "5.381000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 10, "fields": {"currency_code": "KRW", "currency_name": "South Korean Won", "currency_symbol": "₩", "rate_from_sgd": "1024.500000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 11, "fields": {"currency_code": "THB", "currency_name": "Thai Baht", "currency_symbol": "฿", "rate_from_sgd": "26.250000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 12, "fields": {"currency_code": "IDR", "currency_name": "Indonesian Rupiah", "currency_symbol": "Rp", "rate_from_sgd": "11752.000000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}},
+    {"model": "core.currencyrate", "pk": 13, "fields": {"currency_code": "TWD", "currency_name": "Taiwan Dollar", "currency_symbol": "NT$", "rate_from_sgd": "23.680000", "last_updated": "2026-07-03T00:00:00Z", "is_active": true}}
+]

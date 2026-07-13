@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Discover Singapore's Best Food{% endblock %}
+{% block meta_description %}TasteLocal — Discover authentic Singapore food experiences. Explore hawker centres, restaurants, food tours, and cooking classes curated for food-loving tourists.{% endblock %}
+
+{% block content %}
+<!-- ====== HERO SECTION ====== -->
+<section class="hero-section" id="hero">
+    <div class="container position-relative">
+        <h1 class="animate-fade-in-up">
+            Discover Singapore's<br>
+            <span style="color: var(--clr-secondary);">Culinary Treasures</span>
+        </h1>
+        <p class="lead animate-fade-in-up animate-delay-1">
+            From legendary hawker stalls to hidden gems — explore authentic food
+            experiences curated just for you.
+        </p>
+        <div class="hero-search animate-fade-in-up animate-delay-2">
+            <form class="d-flex gap-2" action="{% url 'venue_search' %}" method="GET">
+                <input type="text" class="form-control" name="q"
+                       placeholder="Search dishes, cuisines, or hawker centres..."
+                       id="hero-search-input">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Explore
+                </button>
+            </form>
+        </div>
+        <div class="mt-4 animate-fade-in-up animate-delay-3">
+            <a href="{% url 'venue_search' %}" class="badge bg-white text-dark me-2 p-2 text-decoration-none">🔍 Browse All</a>
+            <a href="{% url 'venue_map' %}" class="badge bg-white text-dark me-2 p-2 text-decoration-none">🗺️ View Map</a>
+            <a href="{% url 'discover_home' %}" class="badge bg-white text-dark p-2 text-decoration-none">🌟 Discover</a>
+        </div>
+    </div>
+</section>
+
+<!-- ====== EXPLORE BY CATEGORY ====== -->
+<section class="py-5" id="categories-section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Explore by Category</h2>
+            <p>What kind of food experience are you looking for?</p>
+        </div>
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'venue_search' %}?category={{ cat.slug }}" class="text-decoration-none">
+                    <div class="category-card">
+                        {% if cat.slug == 'hawker-stall' %}
+                        <img src="{% static 'images/categories/cat_hawker_stalls.png' %}"
+                             alt="{{ cat.name }}" class="category-card-img">
+                        {% elif cat.slug == 'restaurant' %}
+                        <img src="{% static 'images/categories/cat_restaurant.png' %}"
+                             alt="{{ cat.name }}" class="category-card-img">
+                        {% elif cat.slug == 'food-tour' %}
+                        <img src="{% static 'images/categories/cat_food_tour.png' %}"
+                             alt="{{ cat.name }}" class="category-card-img">
+                        {% elif cat.slug == 'cooking-class' %}
+                        <img src="{% static 'images/categories/cat_cooking_class.png' %}"
+                             alt="{{ cat.name }}" class="category-card-img">
+                        {% else %}
+                        <div style="height: 220px; display: flex; align-items: center; justify-content: center;
+                                    background: linear-gradient(135deg, var(--clr-dark), var(--clr-accent));">
+                            <span style="font-size: 3.5rem;">{{ cat.icon|default:"🍽️" }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="category-card-overlay">
+                            <h4 class="mb-1">{{ cat.name }}{% if cat.name == 'Hawker Stall' %}s{% endif %}</h4>
+                            <p class="mb-0 small opacity-75">{{ cat.venue_count }} venue{{ cat.venue_count|pluralize }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ====== DISCOVER SOMETHING NEW ====== -->
+<section class="py-5" id="discover-section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>🌟 Discover Something New</h2>
+            <p>
+                Step outside your comfort zone — we'll guide you through
+                Singapore's incredible food culture, one dish at a time.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a href="{% url 'discover_level' 'gateway' %}" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4" style="transition: all 0.3s ease; cursor: pointer;">
+                        <div class="card-body">
+                            <div style="font-size: 3rem;">🌱</div>
+                            <h5 class="card-title mt-3">Gateway Foods</h5>
+                            <p class="card-text text-muted">
+                                Start with flavours you'll love — Hainanese Chicken Rice,
+                                Satay, and Roti Prata are perfect first steps.
+                            </p>
+                            <span class="btn btn-outline-primary btn-sm mt-2">Explore Gateway →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'discover_level' 'deeper' %}" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4" style="transition: all 0.3s ease; cursor: pointer;">
+                        <div class="card-body">
+                            <div style="font-size: 3rem;">🔥</div>
+                            <h5 class="card-title mt-3">Going Deeper</h5>
+                            <p class="card-text text-muted">
+                                Ready for more? Try Laksa, Nasi Lemak, and Chilli Crab —
+                                bold flavours that define Singapore.
+                            </p>
+                            <span class="btn btn-outline-primary btn-sm mt-2">Explore Deeper →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'discover_level' 'insider' %}" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4" style="transition: all 0.3s ease; cursor: pointer;">
+                        <div class="card-body">
+                            <div style="font-size: 3rem;">🎯</div>
+                            <h5 class="card-title mt-3">Insider Experience</h5>
+                            <p class="card-text text-muted">
+                                Eat like a local — Kway Chap, Rojak, and Durian await
+                                the truly adventurous foodie.
+                            </p>
+                            <span class="btn btn-outline-primary btn-sm mt-2">Explore Insider →</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'discover_home' %}" class="btn btn-primary">
+                <i class="bi bi-compass"></i> Explore All Food Stories
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ====== FEATURED VENUES ====== -->
+{% if featured_venues %}
+<section class="py-5 bg-light-custom" id="featured-section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>⭐ Featured Venues</h2>
+            <p>Hand-picked dining experiences you shouldn't miss.</p>
+        </div>
+        <div class="row g-4">
+            {% for venue in featured_venues %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'venue_detail' venue.slug %}" class="text-decoration-none">
+                    <div class="card venue-card h-100" style="cursor: pointer; transition: transform 0.3s ease;">
+                        {% if venue.photos.first %}
+                        <img src="{{ venue.photos.first.image.url }}"
+                             class="card-img-top" alt="{{ venue.name }}">
+                        {% else %}
+                        <div class="card-img-top d-flex align-items-center justify-content-center"
+                             style="background: linear-gradient(135deg, var(--clr-dark), var(--clr-accent)); height: 200px;">
+                            <span style="font-size: 4rem;">{{ venue.category.icon|default:"🍽️" }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="venue-category">{{ venue.category.name }}</span>
+                                <span class="venue-price">{{ venue.price_range }}</span>
+                            </div>
+                            <h5 class="card-title" style="color: var(--clr-dark);">{{ venue.name }}</h5>
+                            <p class="card-text text-muted small">
+                                {{ venue.description|truncatewords:20 }}
+                            </p>
+                            {% if venue.avg_rating > 0 %}
+                            <div class="venue-rating">
+                                <i class="bi bi-star-fill"></i>
+                                {{ venue.avg_rating }} ({{ venue.total_reviews }} reviews)
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'venue_search' %}" class="btn btn-outline-primary">
+                <i class="bi bi-grid"></i> View All Venues
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ====== HOW IT WORKS ====== -->
+<section class="py-5" id="how-it-works">
+    <div class="container">
+        <div class="section-heading">
+            <h2>🎯 How TasteLocal Works</h2>
+            <p>Your Singapore food journey in 4 simple steps.</p>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--clr-primary), var(--clr-secondary));">
+                        <i class="bi bi-person-plus text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h5>1. Create Profile</h5>
+                    <p class="text-muted small">Tell us your food preferences, dietary needs, and adventure level.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--clr-accent), var(--clr-dark));">
+                        <i class="bi bi-search text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h5>2. Discover</h5>
+                    <p class="text-muted small">Explore curated venues matched to your taste profile.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--clr-secondary), var(--clr-primary));">
+                        <i class="bi bi-calendar-check text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h5>3. Book & Plan</h5>
+                    <p class="text-muted small">Reserve tables, join food tours, and build your itinerary.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--clr-dark), var(--clr-accent));">
+                        <i class="bi bi-star text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h5>4. Share & Review</h5>
+                    <p class="text-muted small">Rate your experience and help other food lovers discover gems.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== CTA SECTION ====== -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--clr-dark), var(--clr-dark-light)); color: white;">
+    <div class="container text-center">
+        <h2 class="mb-3" style="color: white;">Ready to Taste Singapore?</h2>
+        <p class="lead mb-4" style="opacity: 0.9;">
+            Join thousands of food lovers exploring Singapore's incredible culinary scene.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register_tourist' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-rocket-takeoff"></i> Start Your Food Journey
+            </a>
+            <a href="{% url 'register_vendor' %}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-shop"></i> List Your Venue
+            </a>
+            {% else %}
+            <a href="{% url 'venue_search' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-search"></i> Explore Venues
+            </a>
+            <a href="{% url 'venue_map' %}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-map"></i> View Map
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-calendar3"></i> My Bookings</h2>
+
+    <!-- Upcoming Bookings -->
+    <h5 class="mb-3">Upcoming</h5>
+    {% if upcoming %}
+    <div class="row g-3 mb-4">
+        {% for booking in upcoming %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h5 class="card-title mb-0">{{ booking.venue.name }}</h5>
+                        <span class="badge
+                            {% if booking.status == 'pending' %}bg-warning text-dark
+                            {% elif booking.status == 'confirmed' %}bg-success
+                            {% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-2">
+                        {{ booking.venue.category.icon }} {{ booking.venue.category.name }}
+                    </p>
+                    <div class="mb-2">
+                        <i class="bi bi-calendar3"></i>
+                        <strong>{{ booking.booking_date|date:"l, d M Y" }}</strong>
+                        at <strong>{{ booking.booking_time|time:"H:i" }}</strong>
+                    </div>
+                    <div class="mb-2">
+                        <i class="bi bi-people"></i> {{ booking.party_size }} guest{{ booking.party_size|pluralize }}
+                    </div>
+                    {% if booking.special_requests %}
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-chat-left-text"></i> {{ booking.special_requests|truncatewords:15 }}
+                    </p>
+                    {% endif %}
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'venue_detail' slug=booking.venue.slug %}" class="btn btn-sm btn-outline-primary">
+                            View Venue
+                        </a>
+                        {% if booking.status != 'cancelled' %}
+                        <form method="POST" action="{% url 'booking_cancel' pk=booking.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Cancel this booking?')">
+                                Cancel
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-4 mb-4">
+        <div style="font-size: 3rem;">📅</div>
+        <p class="text-muted">No upcoming bookings</p>
+        <a href="{% url 'venue_search' %}" class="btn btn-primary">Explore Venues</a>
+    </div>
+    {% endif %}
+
+    <!-- Past Bookings -->
+    {% if past %}
+    <h5 class="mb-3">Past</h5>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Venue</th><th>Date</th><th>Party</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for booking in past %}
+                <tr class="{% if booking.status == 'cancelled' %}text-muted{% endif %}">
+                    <td>{{ booking.venue.name }}</td>
+                    <td>{{ booking.booking_date|date:"d M Y" }}</td>
+                    <td>{{ booking.party_size }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ booking.get_status_display }}</span>
+                    </td>
+                    <td>
+                        {% if booking.status == 'completed' %}
+                        <a href="{% url 'review_create' slug=booking.venue.slug %}" class="btn btn-sm btn-outline-primary">
+                            Write Review
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

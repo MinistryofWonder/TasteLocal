@@ -1,0 +1,60 @@
+# =============================================================================
+# TasteLocal — .gitignore
+# =============================================================================
+
+# ---------- Secrets ----------
+.env
+.env.local
+.env.production
+*.env.backup
+
+# ---------- Python ----------
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# ---------- Virtual Environment ----------
+.venv/
+venv/
+env/
+
+# ---------- Database ----------
+db.sqlite3
+*.sql
+
+# ---------- Media (User uploads) ----------
+media/
+
+# ---------- Static (collectstatic output) ----------
+staticfiles/
+
+# ---------- IDE / Editor ----------
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.code-workspace
+
+# ---------- OS ----------
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ---------- Coverage / Testing ----------
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+
+# ---------- Large binaries (keep out of git history) ----------
+*.mwb
+
+# ---------- One-off data scripts ----------
+add_dietary_venues.py
+add_kosher_venues.py
+fix_venue_data.py
+seed_vendor_demo.py

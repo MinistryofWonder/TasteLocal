@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}TasteLocal — Discover authentic Singapore food experiences. From hawker centres to fine dining, find your perfect culinary adventure.{% endblock %}">
+    <title>{% block title %}TasteLocal{% endblock %} | Singapore Food Tourism</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- ====== NAVIGATION ====== -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="main-navbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <span class="brand-icon">🍜</span>
+                <span class="brand-text">TasteLocal</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="bi bi-house-door"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'venue_search' %}">
+                            <i class="bi bi-search"></i> Explore
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'venue_map' %}">
+                            <i class="bi bi-map"></i> Map
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'discover_home' %}">
+                            <i class="bi bi-compass"></i> Discover
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <!-- Currency Selector -->
+                    <li class="nav-item me-3">
+                        <form method="POST" action="{% url 'set_currency' %}" class="d-flex align-items-center m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <select name="currency_code" class="form-select form-select-sm bg-transparent text-white border-secondary" onchange="this.form.submit()" style="cursor: pointer; padding-right: 2rem;">
+                                <option value="SGD" class="text-dark" {% if current_currency == 'SGD' %}selected{% endif %}>SGD</option>
+                                {% for c in available_currencies %}
+                                <option value="{{ c.currency_code }}" class="text-dark" {% if c.currency_code == current_currency %}selected{% endif %}>
+                                    {{ c.currency_code }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                {{ user.first_name|default:user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'profile' %}">
+                                        <i class="bi bi-person"></i> My Profile
+                                    </a>
+                                </li>
+                                {% if user.is_tourist %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'itinerary_list' %}">
+                                        <i class="bi bi-map"></i> My Itineraries
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'booking_list' %}">
+                                        <i class="bi bi-calendar3"></i> My Bookings
+                                    </a>
+                                </li>
+                                {% endif %}
+                                {% if user.is_vendor %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'vendor_dashboard' %}">
+                                        <i class="bi bi-speedometer2"></i> Vendor Dashboard
+                                    </a>
+                                </li>
+                                {% endif %}
+                                {% if user.is_tourism_board %}
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-bar-chart-line"></i> Analytics
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{% url 'logout' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-accent btn-sm ms-2" href="{% url 'register_tourist' %}">
+                                Sign Up
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ====== MESSAGES ====== -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {% if message.tags == 'success' %}
+                <i class="bi bi-check-circle-fill"></i>
+            {% elif message.tags == 'error' %}
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif message.tags == 'warning' %}
+                <i class="bi bi-exclamation-circle-fill"></i>
+            {% else %}
+                <i class="bi bi-info-circle-fill"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ====== MAIN CONTENT ====== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="site-footer mt-auto">
+        <div class="container">
+            <div class="row g-4 py-5">
+                <div class="col-lg-4">
+                    <h5 class="footer-brand">
+                        <span class="brand-icon">🍜</span> TasteLocal
+                    </h5>
+                    <p style="color: #7ECDC6; opacity: 0.85;">
+                        Discover authentic Singapore food experiences. From hawker
+                        centres to fine dining, find your perfect culinary adventure.
+                    </p>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6>Explore</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'venue_search' %}">Search</a></li>
+                        <li><a href="{% url 'venue_search' %}?category=hawker-stall">Hawker Centres</a></li>
+                        <li><a href="{% url 'venue_search' %}?category=food-tour">Food Tours</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6>For Vendors</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="{% url 'register_vendor' %}">Join as Vendor</a></li>
+                        <li><a href="{% url 'vendor_dashboard' %}">Vendor Dashboard</a></li>
+                        <li><a href="{% url 'discover_home' %}">Food Stories</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6>About</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h6>Connect</h6>
+                    <div class="social-icons">
+                        <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row py-3">
+                <div class="col-md-6">
+                    <p class="mb-0 small" style="color: #5DB8AE;">
+                        &copy; 2026 TasteLocal. Capstone Project — SCTP Professional Diploma in Full Stack Web Development.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 small" style="color: #5DB8AE;">
+                        Developed by Joshua Uriel Teo | Lithan Academy
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

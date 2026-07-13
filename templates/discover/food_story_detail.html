@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ story.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'discover_home' %}">Discover</a></li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'discover_level' level=story.discovery_level %}">{{ level_meta.title }}</a>
+            </li>
+            <li class="breadcrumb-item active">{{ story.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Story Header -->
+            <div class="mb-4">
+                <span class="badge mb-2" style="background: {{ level_meta.color }}; font-size: 0.8rem;">
+                    {{ level_meta.icon }} {{ level_meta.title }}
+                </span>
+                <h1>{{ story.title }}</h1>
+                {% if story.cuisine_type %}
+                <span class="badge bg-light text-dark">{{ story.cuisine_type.name }} Cuisine</span>
+                {% endif %}
+            </div>
+
+            {% if story.image %}
+            <img src="{{ story.image.url }}" class="img-fluid rounded mb-4" alt="{{ story.title }}">
+            {% endif %}
+
+            <!-- Story Content -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <p class="lead">{{ story.content }}</p>
+                </div>
+            </div>
+
+            <!-- Did You Know? -->
+            <div class="card mb-4" style="border-left: 4px solid {{ level_meta.color }};">
+                <div class="card-body">
+                    <h5><i class="bi bi-lightbulb"></i> Did You Know?</h5>
+                    <p class="mb-0">{{ story.did_you_know }}</p>
+                </div>
+            </div>
+
+            <!-- Companion Suggestion -->
+            {% if story.companion_suggestion %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>🍴 Food Pairing</h5>
+                    <p class="mb-0">{{ story.companion_suggestion }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Linked Venue -->
+            {% if story.venue %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-geo-alt"></i> Where to Try It</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="me-3" style="font-size: 2rem;">{{ story.venue.category.icon }}</div>
+                        <div>
+                            <h6 class="mb-0">{{ story.venue.name }}</h6>
+                            <small class="text-muted">
+                                {{ story.venue.category.name }} · {{ story.venue.price_range }}
+                                · {{ story.venue.address|truncatewords:8 }}
+                            </small>
+                        </div>
+                        <a href="{% url 'venue_detail' slug=story.venue.slug %}" class="btn btn-primary btn-sm ms-auto">
+                            View Venue →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Related Stories -->
+            {% if related_stories %}
+            <h4 class="mt-5 mb-3">More {{ level_meta.title }} Stories</h4>
+            <div class="row g-3">
+                {% for related in related_stories %}
+                <div class="col-md-4">
+                    <a href="{% url 'food_story_detail' pk=related.pk %}" class="text-decoration-none">
+                        <div class="card venue-card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title text-dark">{{ related.title }}</h6>
+                                <p class="card-text text-muted small">{{ related.content|truncatewords:12 }}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

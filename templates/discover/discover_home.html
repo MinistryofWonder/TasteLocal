@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Discover Something New{% endblock %}
+
+{% block extra_css %}
+<style>
+    .discovery-hero {
+        background: linear-gradient(135deg, var(--clr-dark) 0%, #1a3a3a 100%);
+        color: white; padding: 60px 0 40px; text-align: center;
+    }
+    .level-card {
+        border: none; border-radius: var(--radius-lg);
+        transition: all var(--transition-base);
+        overflow: hidden; position: relative;
+    }
+    .level-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+    .level-card .level-icon { font-size: 3rem; }
+    .level-card-img-wrap {
+        overflow: hidden;
+        height: 200px;
+    }
+    .level-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+    .level-card:hover .level-card-img {
+        transform: scale(1.06);
+    }
+    .level-card .level-bar {
+        height: 4px; border-radius: 2px;
+        margin: 12px 0;
+    }
+    .level-card.recommended { border: 2px solid var(--clr-secondary); }
+    .recommended-badge {
+        position: absolute; top: 12px; right: 12px;
+        background: var(--clr-secondary); color: white;
+        padding: 4px 10px; border-radius: var(--radius-xl);
+        font-size: 0.7rem; font-weight: 700;
+    }
+    .progress-path {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; margin: 20px 0;
+    }
+    .progress-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .progress-line { width: 60px; height: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="discovery-hero">
+    <div class="container">
+        <h1 class="animate-fade-in-up">
+            🍜 Discover Something <span style="color: var(--clr-secondary);">New</span>
+        </h1>
+        <p class="lead opacity-75 animate-fade-in-up animate-delay-1">
+            Your personal food discovery journey through Singapore's culinary landscape.
+            Start familiar, go deeper, become an insider.
+        </p>
+
+        <!-- Progress Path -->
+        <div class="progress-path animate-fade-in-up animate-delay-2">
+            <span class="progress-dot" style="background: #2a9d8f;"></span>
+            <span class="small text-white-50">Gateway</span>
+            <span class="progress-line" style="background: linear-gradient(90deg, #2a9d8f, #e9c46a);"></span>
+            <span class="progress-dot" style="background: #e9c46a;"></span>
+            <span class="small text-white-50">Deeper</span>
+            <span class="progress-line" style="background: linear-gradient(90deg, #e9c46a, #e76f51);"></span>
+            <span class="progress-dot" style="background: #e76f51;"></span>
+            <span class="small text-white-50">Insider</span>
+        </div>
+    </div>
+</section>
+
+<!-- Level Cards -->
+<div class="container py-5">
+    <div class="row g-4">
+        {% for level in levels %}
+        <div class="col-md-4">
+            <a href="{% url 'discover_level' level=level.key %}" class="text-decoration-none">
+                <div class="card level-card h-100 {% if recommended == level.key %}recommended{% endif %}">
+                    {% if recommended == level.key %}
+                    <span class="recommended-badge">✨ Recommended for You</span>
+                    {% endif %}
+                    <div class="level-card-img-wrap">
+                        {% if level.key == 'gateway' %}
+                        <img src="{% static 'images/discover/discover_gateway.png' %}"
+                             alt="Gateway Foods" class="level-card-img">
+                        {% elif level.key == 'deeper' %}
+                        <img src="{% static 'images/discover/discover_deeper.png' %}"
+                             alt="Going Deeper" class="level-card-img">
+                        {% elif level.key == 'insider' %}
+                        <img src="{% static 'images/discover/discover_insider.png' %}"
+                             alt="Insider Experience" class="level-card-img">
+                        {% endif %}
+                    </div>
+                    <div class="card-body text-center py-4">
+                        <h3 class="card-title text-dark">{{ level.title }}</h3>
+                        <p class="text-muted small mb-2">{{ level.subtitle }}</p>
+                        <div class="level-bar" style="background: {{ level.color }};"></div>
+                        <p class="card-text text-muted">{{ level.description }}</p>
+                        <div class="mt-3">
+                            <span class="badge bg-light text-dark me-1">
+                                🍽️ {{ level.venue_count }} venue{{ level.venue_count|pluralize }}
+                            </span>
+                            <span class="badge bg-light text-dark">
+                                📖 {{ level.story_count }} stor{{ level.story_count|pluralize:"y,ies" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not request.user.is_authenticated %}
+    <div class="text-center mt-5">
+        <div class="card d-inline-block" style="max-width: 500px;">
+            <div class="card-body py-4">
+                <h5>🧭 Get Personalised Recommendations</h5>
+                <p class="text-muted">Sign up and tell us about your food preferences — we'll recommend the perfect discovery level for you!</p>
+                <a href="{% url 'register_tourist' %}" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Create Account
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Vendor Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome back, {{ vendor_profile.business_name|default:request.user.get_full_name }}
+                {% if vendor_profile.is_verified %}
+                <span class="badge bg-success"><i class="bi bi-patch-check"></i> Verified</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">Pending Verification</span>
+                {% endif %}
+            </p>
+        </div>
+        {% if vendor_profile.is_verified %}
+        <a href="{% url 'venue_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Venue
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- ====== STATS ====== -->
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div style="font-size: 2rem; color: var(--clr-primary);">{{ venues|length }}</div>
+                    <small class="text-muted">Venues</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div style="font-size: 2rem; color: var(--clr-accent);">{{ recent_bookings|length }}</div>
+                    <small class="text-muted">Recent Bookings</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div style="font-size: 2rem; color: var(--clr-secondary);">{{ recent_reviews|length }}</div>
+                    <small class="text-muted">New Reviews</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div style="font-size: 2rem; color: var(--clr-dark);">
+                        {% if vendor_profile.is_verified %}✅{% else %}⏳{% endif %}
+                    </div>
+                    <small class="text-muted">Status</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== MY VENUES ====== -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="bi bi-shop"></i> My Venues</h5>
+                    {% if venues %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Venue</th>
+                                    <th>Category</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for venue in venues %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ venue.name }}</strong>
+                                        <br><small class="text-muted">{{ venue.address|truncatewords:5 }}</small>
+                                    </td>
+                                    <td>{{ venue.category.icon }} {{ venue.category.name }}</td>
+                                    <td>
+                                        {% if venue.avg_rating > 0 %}
+                                        ⭐ {{ venue.avg_rating }} ({{ venue.total_reviews }})
+                                        {% else %}
+                                        <span class="text-muted">No reviews</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if venue.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'venue_manage' slug=venue.slug %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-gear"></i> Manage
+                                        </a>
+                                        <a href="{% url 'venue_edit' slug=venue.slug %}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <a href="{% url 'venue_detail' slug=venue.slug %}" class="btn btn-sm btn-outline-dark">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">
+                        You haven't added any venues yet.
+                        {% if vendor_profile.is_verified %}
+                        <a href="{% url 'venue_create' %}">Add your first venue</a>
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== RECENT BOOKINGS ====== -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="bi bi-calendar3"></i> Recent Bookings</h5>
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Guest</th>
+                                    <th>Venue</th>
+                                    <th>Date</th>
+                                    <th>Party</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>{{ booking.tourist.get_full_name|default:booking.tourist.username }}</td>
+                                    <td>{{ booking.venue.name }}</td>
+                                    <td>{{ booking.booking_date|date:"d M" }} {{ booking.booking_time|time:"H:i" }}</td>
+                                    <td>{{ booking.party_size }}</td>
+                                    <td>
+                                        <span class="badge
+                                            {% if booking.status == 'pending' %}bg-warning text-dark
+                                            {% elif booking.status == 'confirmed' %}bg-success
+                                            {% elif booking.status == 'completed' %}bg-info
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ booking.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if booking.status == 'pending' %}
+                                        <a href="{% url 'booking_manage' pk=booking.pk action='confirm' %}"
+                                           class="btn btn-sm btn-success">✓</a>
+                                        <a href="{% url 'booking_manage' pk=booking.pk action='reject' %}"
+                                           class="btn btn-sm btn-danger">✗</a>
+                                        {% elif booking.status == 'confirmed' %}
+                                        <a href="{% url 'booking_manage' pk=booking.pk action='complete' %}"
+                                           class="btn btn-sm btn-info">Complete</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No bookings yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== RECENT REVIEWS ====== -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="bi bi-chat-quote"></i> Recent Reviews</h5>
+                    {% if recent_reviews %}
+                        {% for review in recent_reviews %}
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between">
+                                <strong class="small">{{ review.tourist.get_full_name|default:review.tourist.username }}</strong>
+                                <div class="star-rating" style="font-size: 0.75rem;">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}<i class="bi bi-star-fill"></i>{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.venue.name }} · {{ review.created_at|date:"d M" }}</small>
+                            <p class="small mb-1">{{ review.content|truncatewords:20 }}</p>
+                            {% if not review.vendor_response %}
+                            <a href="{% url 'vendor_respond' review_id=review.pk %}" class="btn btn-sm btn-outline-primary">
+                                Reply
+                            </a>
+                            {% else %}
+                            <span class="badge bg-light text-dark"><i class="bi bi-check"></i> Responded</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <p class="text-muted">No reviews yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

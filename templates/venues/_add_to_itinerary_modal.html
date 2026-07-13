@@ -1,0 +1,44 @@
+<!-- Add to Itinerary Modal -->
+<div class="modal fade" id="addToItineraryModal" tabindex="-1" aria-labelledby="addToItineraryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content text-dark">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addToItineraryModalLabel">Add to Itinerary</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'add_to_itinerary' slug=venue.slug %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Add <strong>{{ venue.name }}</strong> to one of your food itineraries.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Itinerary *</label>
+                        <select name="itinerary" class="form-select" required>
+                            <option value="">-- Choose Itinerary --</option>
+                            {% for itin in user.itineraries.all %}
+                                <option value="{{ itin.id }}">{{ itin.title }} ({{ itin.date|date:"d M Y" }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Planned Time (Optional)</label>
+                        <input type="time" name="planned_time" class="form-control">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Notes (Optional)</label>
+                        <input type="text" name="notes" class="form-control" placeholder="e.g. Try the signature dish">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="{% url 'itinerary_create' %}" class="btn btn-outline-secondary me-auto">
+                        <i class="bi bi-plus-circle"></i> Create New
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Stop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

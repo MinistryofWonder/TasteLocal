@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}"
+                             class="rounded-circle me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--clr-primary), var(--clr-secondary));">
+                            <span style="font-size: 2rem; color: white;">
+                                {{ user.first_name.0|default:user.username.0|upper }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h3 class="mb-0">{{ user.get_full_name|default:user.username }}</h3>
+                            <span class="badge" style="background: var(--clr-accent); color: white;">
+                                {{ user.get_role_display }}
+                            </span>
+                            <p class="text-muted small mb-0 mt-1">
+                                Member since {{ user.date_joined|date:"F Y" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {% if profile_form %}
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {% if user.is_tourist %}
+                        <h5 class="mb-3">
+                            <i class="bi bi-palette"></i> Taste Profile
+                        </h5>
+                        {% elif user.is_vendor %}
+                        <h5 class="mb-3">
+                            <i class="bi bi-building"></i> Business Details
+                        </h5>
+                        {% endif %}
+
+                        <div class="row g-3 mb-4">
+                            {% for field in profile_form %}
+                            <div class="{% if field.name in 'country_of_origin,business_name' %}col-12{% else %}col-md-6{% endif %}">
+                                {% if field.field.widget.input_type == 'checkbox' %}
+                                <div class="form-check mt-3">
+                                    {{ field }}
+                                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                </div>
+                                {% else %}
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% endif %}
+                                {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+[
+    {
+        "model": "discover.foodstory",
+        "pk": 4,
+        "fields": {
+            "venue": null,
+            "title": "The Art of Satay",
+            "content": "Satay consists of diced or sliced meat skewered on bamboo sticks and grilled over a wood or charcoal fire. In Singapore, it's typically served with a spiced peanut sauce, cucumbers, and onions. It is a beloved late-night supper food.",
+            "did_you_know": "Lau Pa Sat blocks off the street every evening specifically for satay vendors to set up their grills in the open air.",
+            "discovery_level": "gateway",
+            "cuisine_type": 3,
+            "companion_suggestion": "Ketupat (compressed rice cakes) to soak up the peanut sauce.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 5,
+        "fields": {
+            "venue": null,
+            "title": "Kaya Toast & Kopi",
+            "content": "The quintessential Singaporean breakfast. Kaya is a sweet jam made from coconuts, eggs, sugar, and pandan leaves. It's slathered on toasted bread with a thick slab of cold butter, served alongside soft-boiled eggs and strong local coffee (kopi).",
+            "did_you_know": "To eat it like a local, crack the soft-boiled eggs onto a plate, add dark soy sauce and white pepper, then dip your kaya toast into the mixture.",
+            "discovery_level": "gateway",
+            "cuisine_type": 1,
+            "companion_suggestion": "Kopi-C (coffee with evaporated milk) or Teh-O (tea without milk).",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 6,
+        "fields": {
+            "venue": 2,
+            "title": "Laksa: The Spicy Coconut Broth",
+            "content": "Katong Laksa is a variant of laksa native to Singapore. Its defining feature is the rich, spicy coconut milk broth mixed with dried shrimp paste. The thick rice noodles are cut into short pieces so the entire dish can be eaten with just a spoon.",
+            "did_you_know": "The 'Katong Laksa wars' of the 2000s saw multiple stalls in the Katong area claiming to be the 'original' creator of the dish.",
+            "discovery_level": "deeper",
+            "cuisine_type": 6,
+            "companion_suggestion": "Otah (spicy fish paste grilled in banana leaves).",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 7,
+        "fields": {
+            "venue": 5,
+            "title": "Nasi Lemak: The National Breakfast",
+            "content": "Originally a cheap, hearty breakfast for farmers and fishermen, Nasi Lemak translates to 'rich rice'. The rice is soaked in coconut cream and pandan leaves, then served with sambal (spicy chili paste), fried crispy anchovies (ikan bilis), toasted peanuts, and cucumber slices.",
+            "did_you_know": "While traditionally a Malay breakfast dish wrapped in banana leaves, it is now eaten at all times of the day by all races in Singapore.",
+            "discovery_level": "deeper",
+            "cuisine_type": 3,
+            "companion_suggestion": "A fried egg with a runny yolk to mix into the coconut rice.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 8,
+        "fields": {
+            "venue": null,
+            "title": "Chilli Crab: Messy but Worth It",
+            "content": "Often considered Singapore's greatest culinary invention. Mud crabs are stir-fried in a semi-thick, sweet and savory tomato and chilli-based sauce. Despite its name, it is not overly spicy. Eating it is a hands-on, messy, and deeply satisfying experience.",
+            "did_you_know": "Chilli crab was invented in 1956 by Cher Yam Tian, who started selling it from a pushcart along the Kallang River.",
+            "discovery_level": "deeper",
+            "cuisine_type": 1,
+            "companion_suggestion": "Fried mantou (sweet buns) to mop up every last drop of the sauce.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 9,
+        "fields": {
+            "venue": null,
+            "title": "Rojak: The Eclectic Salad",
+            "content": "Rojak is a traditional fruit and vegetable salad dish with a dark, sticky, sweet and savory sauce made from fermented prawn paste (hae ko). The Singaporean Chinese version typically includes dough fritters (youtiao), bean sprouts, radish, pineapple, and cucumber.",
+            "did_you_know": "The word 'rojak' is colloquial Malay for an eclectic mix, and is often used to describe Singapore's multi-ethnic society.",
+            "discovery_level": "insider",
+            "cuisine_type": 1,
+            "companion_suggestion": "Crushed roasted peanuts sprinkled generously on top.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 10,
+        "fields": {
+            "venue": null,
+            "title": "Kway Chap: Nose-to-Tail Dining",
+            "content": "A Teochew dish consisting of broad, flat rice noodles (kway) in a dark soy sauce broth, served with an assortment of braised pork cuts including belly, intestines, and skin, along with hard-boiled eggs and tofu. It's a true nose-to-tail eating experience.",
+            "did_you_know": "Preparing the offal for Kway Chap requires meticulous cleaning and hours of braising to achieve the right texture and remove any gamey flavor.",
+            "discovery_level": "insider",
+            "cuisine_type": 1,
+            "companion_suggestion": "A side of tangy garlic-chilli dip cuts through the richness of the meat.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    },
+    {
+        "model": "discover.foodstory",
+        "pk": 11,
+        "fields": {
+            "venue": null,
+            "title": "Durian: The King of Fruits",
+            "content": "Revered by locals and often feared by tourists, the durian is famous for its formidable thorn-covered husk and its incredibly pungent odor. The flesh inside is custardy, sweet, and complex, with hints of caramel, almonds, and sometimes bitter chocolate.",
+            "did_you_know": "Because of its strong smell, durians are banned on the Singapore MRT (subway) system and in many hotels.",
+            "discovery_level": "insider",
+            "cuisine_type": null,
+            "companion_suggestion": "Mangosteen (the 'Queen of Fruits') is traditionally eaten after durian because of its cooling effect.",
+            "image": "",
+            "created_at": "2026-07-03T00:00:00Z"
+        }
+    }
+]

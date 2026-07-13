@@ -1,0 +1,762 @@
+/*
+ * TasteLocal Design System
+ * ========================
+ * Colour Palette:
+ *   Primary:   #E63946 (Deep Red/Orange — food warmth)
+ *   Secondary: #F4A261 (Warm Gold — spice & richness)
+ *   Accent:    #2A9D8F (Teal — freshness & discovery)
+ *   Dark:      #264653 (Charcoal — sophistication)
+ *   Light:     #F1FAEE (Cream — clean backgrounds)
+ *   White:     #FFFFFF
+ *
+ * Typography:
+ *   Headings: 'Outfit', sans-serif
+ *   Body:     'Inter', sans-serif
+ */
+
+/* ============================================
+   CSS CUSTOM PROPERTIES (DESIGN TOKENS)
+   ============================================ */
+:root {
+    /* Colours */
+    --clr-primary: #E63946;
+    --clr-primary-dark: #C62828;
+    --clr-secondary: #F4A261;
+    --clr-secondary-dark: #E08C3B;
+    --clr-accent: #2A9D8F;
+    --clr-accent-dark: #21867A;
+    --clr-dark: #264653;
+    --clr-dark-light: #2C5364;
+    --clr-light: #F1FAEE;
+    --clr-white: #FFFFFF;
+    --clr-text: #333333;
+    --clr-text-muted: #6C757D;
+    --clr-border: #DEE2E6;
+
+    /* Typography */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Spacing */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 5rem;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-full: 50%;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+    --shadow-glow: 0 4px 20px rgba(230, 57, 70, 0.3);
+
+    /* Transitions */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* ============================================
+   GLOBAL RESETS & BASE STYLES
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--clr-text);
+    background-color: var(--clr-light);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--clr-dark);
+    line-height: 1.2;
+}
+
+a {
+    color: var(--clr-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--clr-primary-dark);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ============================================
+   NAVBAR
+   ============================================ */
+#main-navbar {
+    background: linear-gradient(135deg, var(--clr-dark) 0%, var(--clr-dark-light) 100%);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-md);
+    padding: 0.6rem 0;
+    z-index: 1050;
+}
+
+.brand-icon {
+    font-size: 1.6rem;
+    margin-right: 0.4rem;
+}
+
+.brand-text {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, var(--clr-secondary), var(--clr-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#main-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+#main-navbar .nav-link:hover {
+    color: var(--clr-white);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#main-navbar .dropdown-menu {
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+}
+
+#main-navbar .dropdown-item {
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    transition: background var(--transition-fast);
+}
+
+#main-navbar .dropdown-item:hover {
+    background: var(--clr-light);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.btn-primary {
+    background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 0.6rem 1.5rem;
+    transition: all var(--transition-normal);
+    box-shadow: 0 2px 8px rgba(230, 57, 70, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+    background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+}
+
+.btn-accent {
+    background: linear-gradient(135deg, var(--clr-accent), var(--clr-accent-dark));
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--clr-white);
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    transition: all var(--transition-normal);
+}
+
+.btn-accent:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(42, 157, 143, 0.4);
+    color: var(--clr-white);
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--clr-primary);
+    color: var(--clr-primary);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-normal);
+}
+
+.btn-outline-primary:hover {
+    background: var(--clr-primary);
+    color: var(--clr-white);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+.hero-section {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(38, 70, 83, 0.72) 0%,
+            rgba(44, 83, 100, 0.60) 50%,
+            rgba(230, 57, 70, 0.55) 100%
+        ),
+        url('../images/hero_hawker_bg.png') center center / cover no-repeat;
+    color: var(--clr-white);
+    padding: 6rem 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.15);
+    z-index: 0;
+}
+
+.hero-section > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-section h1 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--clr-white);
+    margin-bottom: var(--space-md);
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.hero-section .lead {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto var(--space-xl);
+}
+
+.hero-search {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.hero-search .form-control {
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+    box-shadow: var(--shadow-md);
+}
+
+.hero-search .btn {
+    border-radius: var(--radius-lg);
+    padding: 0.8rem 2rem;
+}
+
+/* ============================================
+   CARDS
+   ============================================ */
+.card {
+    border: none;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-normal);
+    background: var(--clr-white);
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: var(--space-lg);
+}
+
+.card-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+/* Venue Card Specific */
+.venue-card .venue-category {
+    display: inline-block;
+    background: var(--clr-light);
+    color: var(--clr-dark);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.venue-card .venue-price {
+    color: var(--clr-accent);
+    font-weight: 700;
+}
+
+.venue-card .venue-rating {
+    color: var(--clr-secondary);
+    font-weight: 600;
+}
+
+/* ============================================
+   SECTION HEADINGS
+   ============================================ */
+.section-heading {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+}
+
+.section-heading h2 {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+    padding-bottom: var(--space-sm);
+}
+
+.section-heading h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--clr-primary), var(--clr-secondary));
+    border-radius: 2px;
+}
+
+.section-heading p {
+    color: var(--clr-text-muted);
+    max-width: 600px;
+    margin: var(--space-md) auto 0;
+}
+
+/* ============================================
+   FORMS
+   ============================================ */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 0.2rem rgba(42, 157, 143, 0.25);
+}
+
+.auth-container {
+    max-width: 500px;
+    margin: var(--space-2xl) auto;
+    padding: var(--space-2xl);
+    background: var(--clr-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.site-footer {
+    background: var(--clr-dark);
+    color: #7ECDC6;
+    margin-top: var(--space-3xl);
+}
+
+.site-footer h5,
+.site-footer h6 {
+    color: var(--clr-white);
+    font-weight: 600;
+}
+
+.footer-brand {
+    font-family: var(--font-heading);
+    font-weight: 800;
+}
+
+.footer-links a {
+    color: #7ECDC6;
+    font-size: 0.9rem;
+    line-height: 2;
+    transition: color var(--transition-fast);
+}
+
+.footer-links a:hover {
+    color: var(--clr-secondary);
+}
+
+.social-icons a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: rgba(42, 157, 143, 0.2);
+    color: #7ECDC6;
+    margin-right: 0.5rem;
+    transition: all var(--transition-fast);
+}
+
+.social-icons a:hover {
+    background: var(--clr-primary);
+    color: var(--clr-white);
+    transform: translateY(-2px);
+}
+
+.site-footer hr {
+    border-color: rgba(42, 157, 143, 0.3);
+}
+
+/* ============================================
+   DIETARY TAGS
+   ============================================ */
+.dietary-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 0.15rem;
+}
+
+.dietary-badge.halal {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.dietary-badge.vegetarian {
+    background: #F1F8E9;
+    color: #558B2F;
+}
+
+.dietary-badge.certification {
+    border: 1.5px solid #2E7D32;
+}
+
+/* ============================================
+   STAR RATINGS
+   ============================================ */
+.star-rating {
+    color: var(--clr-secondary);
+    font-size: 1rem;
+}
+
+.star-rating .bi-star-fill {
+    color: var(--clr-secondary);
+}
+
+.star-rating .bi-star {
+    color: var(--clr-border);
+}
+
+/* ============================================
+   ALERTS (Bootstrap overrides)
+   ============================================ */
+.alert {
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: var(--space-2xl) 0;
+    }
+
+    .site-footer .row > div {
+        text-align: center;
+    }
+
+    .social-icons {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .auth-container {
+        margin: var(--space-lg);
+        padding: var(--space-lg);
+    }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+.animate-delay-4 { animation-delay: 0.4s; }
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+.text-primary { color: var(--clr-primary) !important; }
+.text-accent { color: var(--clr-accent) !important; }
+.text-secondary-custom { color: var(--clr-secondary) !important; }
+.bg-light-custom { background: var(--clr-light) !important; }
+.bg-dark-custom { background: var(--clr-dark) !important; }
+
+/* ============================================
+   VENUE CARDS (Phase 2)
+   ============================================ */
+.venue-card {
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+    overflow: hidden;
+}
+
+.venue-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.venue-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    transition: transform var(--transition-base);
+}
+
+.venue-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.venue-category {
+    display: inline-block;
+    background: var(--clr-light);
+    color: var(--clr-dark);
+    padding: 2px 10px;
+    border-radius: var(--radius-xl);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.venue-price {
+    color: var(--clr-accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.venue-rating {
+    color: var(--clr-secondary);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.venue-rating i {
+    color: var(--clr-secondary);
+}
+
+/* ============================================
+   DIETARY BADGES (Phase 2)
+   ============================================ */
+.dietary-badge {
+    display: inline-block;
+    background: var(--clr-light);
+    color: var(--clr-dark);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    font-weight: 500;
+    margin-right: 4px;
+    margin-bottom: 4px;
+}
+
+.dietary-badge.certification {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+
+.dietary-badge.certification.halal {
+    background: #e8f5e9;
+    color: #1b5e20;
+    font-weight: 700;
+}
+
+/* ============================================
+   STAR RATINGS (Phase 2)
+   ============================================ */
+.star-rating {
+    color: var(--clr-secondary);
+    font-size: 0.9rem;
+}
+
+.star-rating .bi-star-fill {
+    color: var(--clr-secondary);
+}
+
+.star-rating .bi-star {
+    color: #ccc;
+}
+
+/* ============================================
+   SEARCH SIDEBAR (Phase 2)
+   ============================================ */
+#filter-form .form-check-label {
+    font-size: 0.85rem;
+}
+
+#filter-form .form-select-sm,
+#filter-form .form-control {
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   MAP STYLES (Phase 2)
+   ============================================ */
+.hawker-icon {
+    background: none !important;
+    border: none !important;
+}
+
+/* ============================================
+   CATEGORY CARDS (Homepage — Photo Cards)
+   ============================================ */
+.category-card {
+    border-radius: var(--radius-lg) !important;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-card-img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.category-card:hover .category-card-img {
+    transform: scale(1.08);
+}
+
+.category-card-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 1rem 1.5rem;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.8) 0%,
+        rgba(0, 0, 0, 0.3) 50%,
+        transparent 100%
+    );
+    color: white;
+    text-align: center;
+    z-index: 2;
+}
+
+.category-card-overlay h4 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    color: white;
+    margin: 0;
+}
+
+.category-card-overlay p {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 32px rgba(38, 70, 83, 0.2);
+}
+
+/* ============================================
+   VENUE CARD HOVER (Homepage Featured)
+   ============================================ */
+.venue-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================
+   DISCOVER CARDS HOVER
+   ============================================ */
+#discover-section .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(42, 157, 143, 0.15);
+}

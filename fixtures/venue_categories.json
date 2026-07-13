@@ -1,0 +1,6 @@
+[
+    {"model": "venues.venuecategory", "pk": 1, "fields": {"name": "Restaurant", "slug": "restaurant", "description": "Full-service dining establishments with table service, menus, and reservations.", "icon": "🍽️"}},
+    {"model": "venues.venuecategory", "pk": 2, "fields": {"name": "Hawker Stall", "slug": "hawker-stall", "description": "Individual food stalls within hawker centres — the heart of Singapore street food culture.", "icon": "🏪"}},
+    {"model": "venues.venuecategory", "pk": 3, "fields": {"name": "Food Tour", "slug": "food-tour", "description": "Guided culinary walking tours exploring Singapore's diverse food neighbourhoods.", "icon": "🚶"}},
+    {"model": "venues.venuecategory", "pk": 4, "fields": {"name": "Cooking Class", "slug": "cooking-class", "description": "Hands-on cooking workshops teaching authentic Singaporean recipes.", "icon": "👨‍🍳"}}
+]

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ itinerary.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    .sortable-ghost { opacity: 0.4; background: var(--clr-light); }
+    .drag-handle { cursor: grab; color: #999; }
+    .drag-handle:active { cursor: grabbing; }
+    #itinerary-map { height: 300px; border-radius: var(--radius-md); }
+    .stop-number {
+        width: 28px; height: 28px; line-height: 28px;
+        text-align: center; border-radius: 50%;
+        background: var(--clr-primary); color: white;
+        font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'itinerary_list' %}">My Itineraries</a></li>
+            <li class="breadcrumb-item active">{{ itinerary.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2>{{ itinerary.title }}</h2>
+            <p class="text-muted mb-0">
+                <i class="bi bi-calendar3"></i> {{ itinerary.date|date:"l, d M Y" }}
+                · {{ items|length }} stop{{ items|length|pluralize }}
+                {% if itinerary.is_public %}
+                · <span class="badge bg-success"><i class="bi bi-globe"></i> Public</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'itinerary_edit' pk=itinerary.pk %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            {% if itinerary.is_public %}
+            <button class="btn btn-outline-success btn-sm" id="shareBtn"
+                    onclick="navigator.clipboard.writeText('{{ request.scheme }}://{{ request.get_host }}{% url 'itinerary_public' pk=itinerary.pk %}'); this.innerHTML='<i class=\'bi bi-check\'></i> Copied!';">
+                <i class="bi bi-share"></i> Share
+            </button>
+            {% endif %}
+            <form method="POST" action="{% url 'itinerary_delete' pk=itinerary.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        onclick="return confirm('Delete this itinerary?')">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if itinerary.notes %}
+    <div class="alert alert-light mb-4">
+        <i class="bi bi-journal-text"></i> {{ itinerary.notes }}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Stops List -->
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="bi bi-geo-alt"></i> Stops</h5>
+
+                    {% if items %}
+                    <div id="sortable-stops">
+                        {% for item in items %}
+                        <div class="d-flex align-items-center p-3 mb-2 bg-light rounded itinerary-item"
+                             data-item-id="{{ item.pk }}">
+                            <span class="drag-handle me-3"><i class="bi bi-grip-vertical" style="font-size: 1.2rem;"></i></span>
+                            <span class="stop-number me-3">{{ item.order }}</span>
+                            <div class="flex-grow-1">
+                                <a href="{% url 'venue_detail' slug=item.venue.slug %}" class="fw-bold text-decoration-none text-dark">
+                                    {{ item.venue.name }}
+                                </a>
+                                <div class="small text-muted">
+                                    {{ item.venue.category.icon }} {{ item.venue.category.name }}
+                                    {% if item.planned_time %}· 🕐 {{ item.planned_time|time:"H:i" }}{% endif %}
+                                </div>
+                                {% if item.notes %}
+                                <small class="text-muted fst-italic">{{ item.notes }}</small>
+                                {% endif %}
+                            </div>
+                            <form method="POST" action="{% url 'itinerary_remove_item' pk=itinerary.pk item_id=item.pk %}" class="ms-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove"
+                                        onclick="return confirm('Remove {{ item.venue.name }}?')">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <div style="font-size: 2.5rem;">📍</div>
+                        <p class="text-muted">No stops yet. Add your first venue below!</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Add Venue Form -->
+                    <div class="border-top pt-3 mt-3">
+                        <h6><i class="bi bi-plus-circle"></i> Add a Stop</h6>
+                        <form method="POST" action="{% url 'itinerary_add_venue' pk=itinerary.pk %}">
+                            {% csrf_token %}
+                            <div class="row g-2">
+                                <div class="col-md-5">{{ item_form.venue }}</div>
+                                <div class="col-md-3">{{ item_form.planned_time }}</div>
+                                <div class="col-md-4">{{ item_form.notes }}</div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-plus"></i> Add Stop
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mini Map -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="bi bi-map"></i> Route Map</h5>
+                    <div id="itinerary-map"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script>
+    // ===== Leaflet Map =====
+    const markers = {{ markers_json|safe }};
+    const map = L.map('itinerary-map').setView([1.3521, 103.8198], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    if (markers.length > 0) {
+        const latlngs = [];
+        markers.forEach(m => {
+            const mk = L.marker([m.lat, m.lng]).addTo(map);
+            mk.bindPopup(`<strong>${m.order}. ${m.name}</strong><br>${m.category}`);
+            latlngs.push([m.lat, m.lng]);
+        });
+
+        // Draw route line
+        if (latlngs.length > 1) {
+            L.polyline(latlngs, { color: '#E63946', weight: 3, dashArray: '8 4' }).addTo(map);
+        }
+
+        // Fit map to markers
+        map.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+    }
+
+    // ===== SortableJS Drag-and-Drop =====
+    const sortableEl = document.getElementById('sortable-stops');
+    if (sortableEl) {
+        new Sortable(sortableEl, {
+            animation: 150,
+            handle: '.drag-handle',
+            ghostClass: 'sortable-ghost',
+            onEnd: function() {
+                const items = sortableEl.querySelectorAll('.itinerary-item');
+                const order = Array.from(items).map(el => parseInt(el.dataset.itemId));
+
+                // Update stop numbers visually
+                items.forEach((el, i) => {
+                    el.querySelector('.stop-number').textContent = i + 1;
+                });
+
+                // AJAX save
+                fetch('{% url "itinerary_reorder" pk=itinerary.pk %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: JSON.stringify({ order: order }),
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}{{ venue.name }}{% endblock %}
+{% block meta_description %}{{ venue.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<!-- ====== VENUE HEADER ====== -->
+<section class="py-4" style="background: var(--clr-dark); color: white;">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.5);">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white-50">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'venue_search' %}" class="text-white-50">Venues</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">{{ venue.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+            <div>
+                <span class="venue-category mb-2 d-inline-block">
+                    {{ venue.category.icon }} {{ venue.category.name }}
+                </span>
+                <h1 class="mb-1" style="color: white;">{{ venue.name }}</h1>
+                <p class="mb-2 opacity-75">
+                    <i class="bi bi-geo-alt"></i> {{ venue.address }}
+                </p>
+                <div class="d-flex gap-3 flex-wrap align-items-center">
+                    {% if venue.avg_rating > 0 %}
+                    <span class="star-rating">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= venue.avg_rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <strong>{{ venue.avg_rating }}</strong>
+                        ({{ venue.total_reviews }} review{{ venue.total_reviews|pluralize }})
+                    </span>
+                    {% endif %}
+                    <span class="badge" style="background: var(--clr-accent); font-size: 0.9rem;">
+                        {{ venue.price_range }}
+                    </span>
+                    {% for cuisine in venue.cuisine_types.all %}
+                    <span class="badge bg-light text-dark">{{ cuisine.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="mt-3 mt-md-0 d-flex gap-2">
+                {% if user.is_authenticated and user.is_tourist %}
+                <button type="button" class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#addToItineraryModal">
+                    <i class="bi bi-map"></i> Add to Itinerary
+                </button>
+                {% endif %}
+                {% if venue.accepts_reservations %}
+                <a href="{% url 'booking_create' slug=venue.slug %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-calendar-check"></i> Book Now
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- ====== MAIN CONTENT ====== -->
+        <div class="col-lg-8">
+            <!-- Photos -->
+            {% if venue.photos.all %}
+            <div class="card mb-4">
+                <div class="card-body p-0">
+                    <div id="venuePhotos" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for photo in venue.photos.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ photo.image.url }}" class="d-block w-100"
+                                     alt="{{ photo.caption|default:venue.name }}"
+                                     style="height: 400px; object-fit: cover; border-radius: var(--radius-md);">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if venue.photos.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#venuePhotos" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#venuePhotos" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- About -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4><i class="bi bi-info-circle"></i> About</h4>
+                    <p>{{ venue.description }}</p>
+
+                    <!-- Food Stories -->
+                    {% for story in venue.food_stories.all %}
+                    <div class="alert alert-info mt-3">
+                        <h6><i class="bi bi-lightbulb"></i> Did You Know?</h6>
+                        <p class="mb-0">{{ story.did_you_know }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Menu -->
+            {% if signature_items or regular_items %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4><i class="bi bi-book"></i> Menu</h4>
+
+                    {% if signature_items %}
+                    <h6 class="text-primary mt-3 mb-2">⭐ Signature Dishes</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tbody>
+                                {% for item in signature_items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.name }}</strong>
+                                        {% if item.spice_level > 0 %}
+                                            <span class="text-danger">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= item.spice_level %}🌶️{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        {% endif %}
+                                        {% if item.description %}
+                                        <br><small class="text-muted">{{ item.description }}</small>
+                                        {% endif %}
+                                        {% for tag in item.dietary_tags.all %}
+                                        <span class="dietary-badge" style="font-size: 0.65rem;">
+                                            {{ tag.icon }} {{ tag.name }}
+                                        </span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="text-end fw-bold" style="white-space: nowrap;">
+                                        {{ item.price_sgd|convert_currency:request }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    {% if regular_items %}
+                    <h6 class="mt-3 mb-2">Full Menu</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tbody>
+                                {% for item in regular_items %}
+                                <tr>
+                                    <td>
+                                        {{ item.name }}
+                                        {% if item.spice_level > 0 %}
+                                            <span class="text-danger small">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= item.spice_level %}🌶️{% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        {% endif %}
+                                        {% for tag in item.dietary_tags.all %}
+                                        <span class="dietary-badge" style="font-size: 0.6rem;">{{ tag.icon }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        {{ item.price_sgd|convert_currency:request }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Reviews -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="bi bi-chat-quote"></i> Reviews</h4>
+                        {% if user.is_authenticated and not user_has_reviewed and user.is_tourist %}
+                        <a href="{% url 'review_create' slug=venue.slug %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil"></i> Write Review
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    {% if reviews %}
+                        {% for review in reviews %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ review.tourist.get_full_name|default:review.tourist.username }}</strong>
+                                    <div class="star-rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                            </div>
+                            <h6 class="mt-2">{{ review.title }}</h6>
+                            <p class="text-muted">{{ review.content }}</p>
+                            {% if review.photo %}
+                            <img src="{{ review.photo.url }}" alt="Review photo"
+                                 class="rounded" style="max-height: 200px;">
+                            {% endif %}
+
+                            {% if review.vendor_response %}
+                            <div class="bg-light p-3 rounded mt-2">
+                                <small class="fw-bold text-accent">
+                                    <i class="bi bi-reply"></i> Vendor Response
+                                </small>
+                                <p class="mb-0 small mt-1">{{ review.vendor_response.content }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No reviews yet. Be the first to review!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SIDEBAR ====== -->
+        <div class="col-lg-4">
+            <!-- Dietary Tags -->
+            {% if venue.dietary_tags.all %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-shield-check"></i> Dietary Info</h5>
+                    {% for tag in venue.dietary_tags.all %}
+                    <div class="d-flex align-items-start mb-2">
+                        <span class="me-2" style="font-size: 1.2rem;">{{ tag.icon }}</span>
+                        <div>
+                            <strong>{{ tag.name }}</strong>
+                            {% if tag.is_certification %}
+                            <span class="badge bg-success" style="font-size: 0.65rem;">Certified</span>
+                            {% endif %}
+                            {% if tag.description %}
+                            <br><small class="text-muted">{{ tag.description }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Practical Info -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-clock"></i> Practical Info</h5>
+
+                    {% if venue.opening_hours %}
+                    <div class="mb-3">
+                        <strong>Opening Hours</strong>
+                        <p class="text-muted small mb-0" style="white-space: pre-line;">{{ venue.opening_hours }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if venue.nearest_mrt %}
+                    <div class="mb-3">
+                        <i class="bi bi-train-front"></i>
+                        <strong>Nearest MRT:</strong> {{ venue.nearest_mrt }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Queue Times -->
+                    {% if venue.avg_queue_time_peak > 0 %}
+                    <div class="mb-3">
+                        <strong>⏱️ Queue Times</strong>
+                        <div class="small text-muted">
+                            Peak: ~{{ venue.avg_queue_time_peak }} min
+                            {% if venue.avg_queue_time_offpeak > 0 %}
+                            | Off-peak: ~{{ venue.avg_queue_time_offpeak }} min
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if venue.best_visit_time %}
+                    <div class="mb-3">
+                        <strong>💡 Best Time to Visit</strong>
+                        <p class="text-muted small mb-0">{{ venue.best_visit_time }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Payment -->
+                    <div class="mb-3">
+                        <strong>💳 Payment</strong>
+                        <div class="small">
+                            {% if venue.cash_only %}
+                                <span class="badge bg-warning text-dark">Cash Only</span>
+                            {% else %}
+                                {% if venue.accepts_credit_card %}
+                                    <span class="badge bg-light text-dark">Credit Card ✓</span>
+                                {% endif %}
+                                {% if venue.accepts_paynow %}
+                                    <span class="badge bg-light text-dark">PayNow ✓</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordering Tips -->
+            {% if venue.ordering_tips %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-lightbulb"></i> Ordering Tips</h5>
+                    <p class="text-muted small mb-0">{{ venue.ordering_tips }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Practical Tips -->
+            {% if venue.practical_tips.all %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-bookmark-star"></i> Tourist Tips</h5>
+                    {% for tip in venue.practical_tips.all %}
+                    <div class="mb-2">
+                        <span class="badge bg-light text-dark mb-1">{{ tip.get_tip_type_display }}</span>
+                        <p class="text-muted small mb-0">{{ tip.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Map -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="bi bi-map"></i> Location</h5>
+                    <div id="venue-map" style="height: 250px; border-radius: var(--radius-sm);"></div>
+                </div>
+            </div>
+
+            <!-- Booking CTA -->
+            {% if venue.accepts_reservations %}
+            <div class="card" style="background: linear-gradient(135deg, var(--clr-primary), var(--clr-secondary)); color: white;">
+                <div class="card-body text-center">
+                    <h5 style="color: white;">Book Your Visit</h5>
+                    <p class="small opacity-90">Reserve your table now</p>
+                    <a href="{% url 'booking_create' slug=venue.slug %}" class="btn btn-light btn-lg w-100">
+                        <i class="bi bi-calendar-check"></i> Make Reservation
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated and user.is_tourist %}
+    {% include 'venues/_add_to_itinerary_modal.html' %}
+{% endif %}
+
+{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Venue detail map
+    const lat = {{ venue.latitude }};
+    const lng = {{ venue.longitude }};
+    const map = L.map('venue-map').setView([lat, lng], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([lat, lng]).addTo(map)
+        .bindPopup('<strong>{{ venue.name|escapejs }}</strong><br>{{ venue.address|escapejs }}')
+        .openPopup();
+</script>
+{% endblock %}

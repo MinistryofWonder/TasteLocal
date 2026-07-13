@@ -1,0 +1,12 @@
+[
+    {"model": "venues.dietarytag", "pk": 1, "fields": {"name": "Halal Certified", "icon": "☪️", "description": "Certified Halal by MUIS (Majlis Ugama Islam Singapura). Meets strict Islamic dietary standards with verified sourcing and preparation.", "is_certification": true}},
+    {"model": "venues.dietarytag", "pk": 2, "fields": {"name": "Muslim-Friendly", "icon": "🌙", "description": "Uses no pork or lard, but does NOT have official MUIS Halal certification. Suitable for many Muslim diners but without the formal guarantee.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 3, "fields": {"name": "Vegetarian", "icon": "🥬", "description": "No meat, poultry, or fish. May contain dairy and eggs.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 4, "fields": {"name": "Vegan", "icon": "🌱", "description": "No animal products whatsoever — no meat, dairy, eggs, or honey.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 5, "fields": {"name": "Gluten-Free Options", "icon": "🌾", "description": "Offers dishes that do not contain wheat, rye, or barley gluten.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 6, "fields": {"name": "Nut-Free Options", "icon": "🥜", "description": "Offers dishes prepared without tree nuts or peanuts.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 7, "fields": {"name": "Shellfish-Free", "icon": "🦐", "description": "No shrimp, crab, lobster, or other shellfish used.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 8, "fields": {"name": "Pork-Free", "icon": "🚫", "description": "No pork or pork-derived ingredients used in preparation.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 9, "fields": {"name": "Dairy-Free", "icon": "🥛", "description": "No milk, cheese, butter, or other dairy products.", "is_certification": false}},
+    {"model": "venues.dietarytag", "pk": 10, "fields": {"name": "Kosher", "icon": "✡️", "description": "Prepared according to Jewish dietary laws.", "is_certification": true}}
+]
